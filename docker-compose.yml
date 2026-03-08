@@ -1,0 +1,40 @@
+services:
+
+  postgres:
+    image: postgres:15
+    container_name: postgres_hms
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: hospital_management
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+    volumes:
+      - postgres_hms_data:/var/lib/postgresql/data
+      - ./database:/docker-entrypoint-initdb.d
+
+  backend:
+    build: ./backend
+    container_name: hms-backend
+    ports:
+      - "5000:5000"
+    environment:
+      DB_USER: postgres
+      DB_HOST: postgres
+      DB_NAME: hospital_management
+      DB_PASSWORD: postgres123
+      DB_PORT: 5432
+    depends_on:
+      - postgres
+
+  frontend:
+    build: ./frontend
+    container_name: hms-frontend
+    ports:
+      - "5173:5173"
+    command: npm run dev -- --host 0.0.0.0
+    depends_on:
+      - backend
+
+volumes:
+  postgres_hms_data:
